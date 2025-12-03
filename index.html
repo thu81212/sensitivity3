@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noise Sensitivity Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: white;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="noiseCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('noiseCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Set canvas size to match window size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            drawVisualization();
+        }
+
+        function drawVisualization() {
+            // Clear canvas with white background
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Configuration
+            const barWidth = 2; // Thin vertical bars
+            const barSpacing = 3; // Space between bars
+            const totalWidth = canvas.width;
+            const centerX = totalWidth / 2;
+
+            // Calculate number of bars
+            const numBars = Math.floor(totalWidth / (barWidth + barSpacing));
+
+            // Draw vertical bars
+            for (let i = 0; i < numBars; i++) {
+                const x = i * (barWidth + barSpacing);
+
+                // Calculate distance from center (normalized 0-1)
+                const distanceFromCenter = Math.abs(x - centerX) / centerX;
+
+                // Calculate opacity using a smooth curve
+                // In center: opacity ~1 (darkest), at edges: opacity ~0 (almost white)
+                // Using exponential/quadratic falloff for smooth mountain shape
+                const opacity = Math.pow(1 - distanceFromCenter, 2.5);
+
+                // Grey color with calculated opacity
+                const grey = 100; // Base grey value (darker grey)
+                ctx.fillStyle = `rgba(${grey}, ${grey}, ${grey}, ${opacity})`;
+
+                // Draw the bar spanning full height
+                ctx.fillRect(x, 0, barWidth, canvas.height);
+            }
+        }
+
+        // Initial draw
+        resizeCanvas();
+
+        // Redraw on window resize
+        window.addEventListener('resize', resizeCanvas);
+    </script>
+</body>
+</html>
